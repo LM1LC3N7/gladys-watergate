@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Added
 
 - Watergate Sonic over its local HTTP API (paid "Local API" licence from
@@ -29,3 +31,6 @@ the notes of the version's GitHub Release.
   refused while /data (where shutoffs are kept) is not read.
 - Reads bounded in size and time, one request at a time per Sonic, 5xx
   pauses (60 s to 1 h), documentation in English and French.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-watergate/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-watergate/releases/tag/v0.1.1

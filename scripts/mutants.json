@@ -1,0 +1,212 @@
+[
+  {
+    "name": "decide: the option not checked at the click",
+    "file": "src/app.js",
+    "from": "    if (!this.config.allowWaterOpen) {\n      return { ok: false, text: C.notAllowed(name) };",
+    "to": "    if (false) {\n      return { ok: false, text: C.notAllowed(name) };"
+  },
+  {
+    "name": "runOpen: the option not read again before the request",
+    "file": "src/app.js",
+    "from": "      if (!this.config.allowWaterOpen) return { ok: false, text: C.notAllowed(job.name) };",
+    "to": "      if (false) return { ok: false, text: C.notAllowed(job.name) };"
+  },
+  {
+    "name": "runOpen: allowed while a shutoff is kept",
+    "file": "src/app.js",
+    "from": "    if (this.stops.has(job.serial)) return { ok: false, text: C.closing(job.name) };",
+    "to": "    if (false) return { ok: false, text: C.closing(job.name) };"
+  },
+  {
+    "name": "runOpen: no 2 s limit",
+    "file": "src/app.js",
+    "from": "    const tooLate = () => this.monotonic() - job.clickAt > TIMINGS.commandSendBy;",
+    "to": "    const tooLate = () => false;"
+  },
+  {
+    "name": "runOpen: another serial accepted",
+    "file": "src/app.js",
+    "from": "      if (state.serial !== job.serial) return { ok: false, text: C.otherDevice(job.name) };",
+    "to": "      if (false) return { ok: false, text: C.otherDevice(job.name) };"
+  },
+  {
+    "name": "runOpen: a valve not closed accepted",
+    "file": "src/app.js",
+    "from": "      if (before !== 'closed') return { ok: false, text: C.valveUnknown(job.name) };",
+    "to": "      if (false) return { ok: false, text: C.valveUnknown(job.name) };"
+  },
+  {
+    "name": "runOpen: already open still sent",
+    "file": "src/app.js",
+    "from": "      if (before === 'open' || before === 'opening') return { ok: true, text: C.already(job.name) };",
+    "to": "      if (false) return { ok: true, text: C.already(job.name) };"
+  },
+  {
+    "name": "runOpen: refused while paused removed",
+    "file": "src/app.js",
+    "from": "    if (this.monotonic() < target.pauseUntil) return { ok: false, text: C.paused(job.name) };",
+    "to": "    if (false) return { ok: false, text: C.paused(job.name) };"
+  },
+  {
+    "name": "acquire: a shutoff does not cut the read in flight",
+    "file": "src/app.js",
+    "from": "        // A shutoff never waits for a read (cut, it counts as no answer).\n        target.abortRead();",
+    "to": "        // A shutoff never waits for a read (cut, it counts as no answer)."
+  },
+  {
+    "name": "fireStop: queued as a read",
+    "file": "src/app.js",
+    "from": "    const session = await this.acquire(target, PRIORITY.STOP);",
+    "to": "    const session = await this.acquire(target, PRIORITY.READ);"
+  },
+  {
+    "name": "readValve: another Sonic confirms",
+    "file": "src/app.js",
+    "from": "    if (!state || state.serial !== stop.serial) return undefined;",
+    "to": "    if (!state) return undefined;"
+  },
+  {
+    "name": "checkStop: lifted without seeing it closed",
+    "file": "src/app.js",
+    "from": "    if (valve === 'closed') {\n      this.liftStop(stop, 'confirmed');",
+    "to": "    if (true) {\n      this.liftStop(stop, 'confirmed');"
+  },
+  {
+    "name": "checkStop: never held (sent every 20 s)",
+    "file": "src/app.js",
+    "from": "    } else if (stop.budget > 0) {",
+    "to": "    } else if (true) {"
+  },
+  {
+    "name": "checkStop: never sent again",
+    "file": "src/app.js",
+    "from": "    } else if (stop.budget > 0) {\n      stop.budget -= 1;\n      this.fireStop(stop).catch(() => {});",
+    "to": "    } else if (stop.budget > 0) {\n      stop.budget -= 1;"
+  },
+  {
+    "name": "checkStop: given up at once",
+    "file": "src/app.js",
+    "from": "this.monotonic() - stop.firstSent > TIMINGS.stopExpiry",
+    "to": "this.monotonic() - stop.firstSent > 0"
+  },
+  {
+    "name": "checkStop: given up after 1 h",
+    "file": "src/app.js",
+    "from": "this.monotonic() - stop.firstSent > TIMINGS.stopExpiry",
+    "to": "this.monotonic() - stop.firstSent > 3_600_000"
+  },
+  {
+    "name": "fireStop: the 24 h start even when nothing left",
+    "file": "src/app.js",
+    "from": "if (written !== 'error' && stop.firstSent === undefined)",
+    "to": "if (stop.firstSent === undefined)"
+  },
+  {
+    "name": "restoreStops: not sent at boot",
+    "file": "src/app.js",
+    "from": "      this.fireStop(stop).catch(() => {});\n    }\n    if (this.stops.size > 0) this.saveMemory().catch(() => {});",
+    "to": "    }\n    if (this.stops.size > 0) this.saveMemory().catch(() => {});"
+  },
+  {
+    "name": "clickClose: not answered by 3.5 s",
+    "file": "src/app.js",
+    "from": "answerBy - 300 - this.monotonic()",
+    "to": "60_000"
+  },
+  {
+    "name": "clickClose: confirmation not read back",
+    "file": "src/app.js",
+    "from": "      if ((await this.readValve(stop, left)) === 'closed') return true;",
+    "to": "      if (false) return true;"
+  },
+  {
+    "name": "deviceDeleted: the shutoff not given up",
+    "file": "src/app.js",
+    "from": "    if (stop) this.liftStop(stop, 'given up: the device was deleted in Gladys');",
+    "to": "    if (false) this.liftStop(stop, 'given up: the device was deleted in Gladys');"
+  },
+  {
+    "name": "learn: a shutoff without address not sent when heard",
+    "file": "src/app.js",
+    "from": "    if (stop && stop.sends === 0 && !stop.inFlight) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "meterValue: the floor not applied",
+    "file": "src/app.js",
+    "from": "    if (floor !== undefined && liters < floor) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "meterValue: published while /data is unread",
+    "file": "src/app.js",
+    "from": "    if (this.memoryState !== 'ok') return undefined;\n",
+    "to": ""
+  },
+  {
+    "name": "saveMemory: writes over an unreadable file",
+    "file": "src/app.js",
+    "from": "    if (this.memoryState !== 'ok') {\n      // Never written over a file that could not be read.\n      return false;\n    }\n",
+    "to": ""
+  },
+  {
+    "name": "shutdown: /data not saved",
+    "file": "src/app.js",
+    "from": "    if (!this.closed) await this.saveMemory();",
+    "to": "    if (false) await this.saveMemory();"
+  },
+  {
+    "name": "readState: 5xx does not pause",
+    "file": "src/app.js",
+    "from": "      target.pauseUntil = this.monotonic() + target.pauseFor;",
+    "to": "      target.pauseUntil = -Infinity;"
+  },
+  {
+    "name": "learn: no serial published under the old one",
+    "file": "src/app.js",
+    "from": "    if (!state.serial) {\n      // Unreadable identity",
+    "to": "    if (false) {\n      // Unreadable identity"
+  },
+  {
+    "name": "parseTelemetry: errors ignored",
+    "file": "src/sonic.js",
+    "from": "  const ok = (key) => !errors.includes(key);",
+    "to": "  const ok = () => true;"
+  },
+  {
+    "name": "parseTelemetry: no event taken as 0 when the flow is unknown",
+    "file": "src/sonic.js",
+    "from": "  } else if (flow === 0) {",
+    "to": "  } else {"
+  },
+  {
+    "name": "sonicRequest: size not bounded while reading",
+    "file": "src/sonic.js",
+    "from": "        if (size > maxBytes) {",
+    "to": "        if (false) {"
+  },
+  {
+    "name": "parseAddress: multicast accepted",
+    "file": "src/config.js",
+    "from": "bytes[0] === 0 || bytes[0] >= 224",
+    "to": "bytes[0] === 0"
+  },
+  {
+    "name": "poll: read sooner than the interval",
+    "file": "src/app.js",
+    "from": "        const wait = Math.max(this.config.interval, target.pauseUntil - this.monotonic());",
+    "to": "        const wait = 1000;"
+  },
+  {
+    "name": "testConnection: reads at once",
+    "file": "src/app.js",
+    "from": "      const wait = Math.max(0, target.lastTry + this.config.interval - mono);",
+    "to": "      const wait = 0;"
+  },
+  {
+    "name": "pump: a read starting behind a queued shutoff not cut",
+    "file": "src/app.js",
+    "from": "        if (abortable && priority < PRIORITY.STOP && target.queue[0]?.priority === PRIORITY.STOP) {",
+    "to": "        if (false) {"
+  }
+]

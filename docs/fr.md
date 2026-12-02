@@ -1,67 +1,144 @@
-# Template de démonstration
+# Watergate Sonic (non officiel)
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+> **Licence payante.** Cette intégration utilise l'**API locale** du Sonic,
+> une licence vendue par Watergate (« Local API », achetée chez Watergate et
+> activée sur votre Sonic). Sans elle, le Sonic ne répond pas à ces requêtes
+> et l'intégration affiche « l'API locale ne répond pas ». L'intégration est
+> gratuite ; la licence se règle entre vous et Watergate.
+
+Lit la vanne anti-fuite **Watergate Sonic** par votre réseau local, sans le
+cloud Watergate : état de la vanne, débit, pression, température de l'eau,
+compteur d'eau, alimentation et réglages de la coupure automatique ; coupe
+l'eau et, si vous l'autorisez, la rouvre.
+
+Jamais testé avec un vrai appareil : écrit d'après la description OpenAPI
+officielle de l'API locale du Sonic (« Sonic local API » 2026.1.0,
+docs.watergate.ai) et testé contre de faux Sonic construits d'après elle.
+Sans lien avec Watergate.
+
+## Mise en route
+
+1. Achetez et activez la licence Local API de votre Sonic (Watergate).
+2. Donnez au Sonic une adresse IP fixe dans votre box.
+3. Dans Gladys, ouvrez l'intégration, saisissez l'adresse de chaque Sonic (4
+   au plus, séparées par des virgules ; `:port` seulement s'il n'est pas 80),
+   enregistrez.
+4. Ouvrez l'onglet **Découverte** et ajoutez le Sonic.
+
+Le statut en haut de l'écran de configuration donne chaque adresse : le
+Sonic lu (fin de son numéro de série, état de la vanne), ou pourquoi il ne
+l'est pas (pas de réponse, connexion refusée, API locale qui ne répond pas,
+autre erreur).
 
 ## Ce que vous obtenez
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+| Fonctionnalité                        | Sens                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| Vanne ouverte                         | 1 ouverte, 0 fermée (en ouverture, en fermeture : inconnue)                           |
+| Couper l'eau                          | bouton, voir plus bas                                                                 |
+| Ouvrir l'eau                          | bouton, désactivé par défaut, voir plus bas                                           |
+| L'eau coule                           | 1 tant que l'eau coule                                                                |
+| Débit                                 | m³/h (le Sonic donne des ml/min)                                                      |
+| Pression                              | millibar                                                                              |
+| Température de l'eau                  | °C                                                                                    |
+| Compteur d'eau                        | litres, total depuis l'origine dans le sens du Sonic                                  |
+| Volume du puisage en cours            | litres depuis que l'eau coule (0 sinon)                                               |
+| Sur piles                             | 1 quand le Sonic n'est alimenté que par ses piles                                     |
+| Coupure automatique activée           | 1 quand la coupure automatique du Sonic est activée                                   |
+| Volume, durée de coupure automatique  | ses seuils (litres, minutes), en lecture seule                                        |
+| Eau coupée par la coupure automatique | 1 tant que le Sonic signale une coupure automatique et que sa vanne n'est pas ouverte |
 
-## Configuration
+Une valeur que le Sonic signale en erreur, ou ne donne pas, reste inconnue :
+elle n'est jamais publiée comme 0. Le compteur d'eau n'est jamais publié plus
+bas que la plus haute valeur déjà publiée (gardée dans `/data`) ; s'il baisse
+(remise à zéro du Sonic), il est retenu et le statut le dit.
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+Chaque Sonic est lu toutes les 30 s par défaut (10 à 600 s dans la
+configuration), une requête à la fois. Un Sonic qui répond en erreur (5xx)
+est relu 60 s plus tard, puis 2 min, jusqu'à 1 h ; le bouton **Tester la
+connexion** lève cette pause (la lecture suivante attend tout de même
+l'intervalle de lecture). Un Sonic qui ne répond pas ne retarde jamais les
+autres.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+L'intégration ne change aucun réglage du Sonic : ni réseau, ni webhook, ni
+redémarrage, ni buzzer, ni seuils de coupure automatique.
 
-## Actions
+## Couper l'eau
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Le bouton **Couper l'eau** n'est derrière aucune option et n'est jamais un
+interrupteur (un « tout éteindre » d'un assistant vocal ou une scène sur les
+interrupteurs ne peut pas toucher la vanne). Ses seuls refus : une
+fonctionnalité inconnue ou une valeur autre que 1. Une coupure :
 
-## Scènes
+- part tout de suite, même quand le Sonic est en pause après des erreurs,
+  avant la lecture de la configuration, ou quand `/data` ne peut pas être
+  écrit ; une lecture en cours vers ce Sonic est coupée pour elle ; une
+  ouverture du même Sonic encore en attente est annulée ; une ouverture déjà
+  partie sur le réseau est laissée finir avant (sa réponse, 2,5 s au plus),
+  puis la coupure part ;
+- est gardée, en mémoire et dans `/data`, jusqu'à ce qu'une lecture du même
+  Sonic (même numéro de série) faite après son envoi montre la vanne
+  **fermée** : relue pendant que Gladys attend la réponse, puis 20 s après
+  chaque envoi ;
+- est renvoyée tant que la vanne n'est pas vue fermée : 3 fois à 20 s
+  d'écart, puis toutes les 10 min (« en attente » dans le statut) ;
+- est renvoyée après un redémarrage de l'intégration, d'après `/data`, avant
+  la lecture de la configuration ;
+- est abandonnée 24 h après son premier envoi qui a pu atteindre le Sonic
+  (compté dans cette exécution de l'intégration : un redémarrage repart de
+  zéro), ou quand vous supprimez l'appareil dans Gladys. Une coupure
+  abandonnée est nommée dans le statut.
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+La réponse à Gladys arrive en 3,5 s : « fait, vu par le Sonic », « coupure
+envoyée, vanne pas encore vue fermée : gardée », « le Sonic n'a pas pris la
+coupure maintenant : gardée », ou « adresse encore inconnue : gardée » (un
+appareil dont le Sonic n'a pas été lu depuis le démarrage et dont l'adresse
+est inconnue : elle part dès qu'il est lu).
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Le prix de « dans le doute, la coupure reste » : si le Sonic n'a pas pu être
+lu après une coupure (réseau coupé) et que vous rouvrez l'eau entre-temps
+avec l'application Watergate, l'intégration referme la vanne dès que le Sonic
+répond, jusqu'à la voir fermée. Pour abandonner une coupure gardée, supprimez
+l'appareil dans Gladys et ajoutez-le de nouveau depuis l'onglet Découverte.
 
-## Tableau de bord
+## Ouvrir l'eau
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Désactivé par défaut : activez d'abord **Autoriser l'ouverture de l'eau**. Le
+bouton **Ouvrir l'eau** n'ouvre alors la vanne que si :
 
-## Dépannage
+- l'option est activée, au clic et de nouveau juste avant la requête ;
+- aucune coupure de ce Sonic n'est gardée (vanne pas encore vue fermée) ;
+- le Sonic a été lu depuis le démarrage et ses lectures ne sont pas en pause
+  après des erreurs ;
+- une lecture faite après le clic répond à temps, du même Sonic (même numéro
+  de série), avec sa vanne **fermée** ;
+- elle part dans les 2 s après le clic, et aucune coupure n'a été cliquée
+  depuis.
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+Sinon la réponse dit pourquoi, suivie de « Rien envoyé ». Déjà ouverte (ou en
+ouverture) : « déjà ouverte », rien n'est envoyé. Une fois envoyée, elle
+n'est confirmée que par une lecture suivante qui montre la vanne ouverte ; la
+réponse est « fait », « envoyé, la vanne s'ouvre » ou « envoyé, sans
+confirmation pour l'instant », et le statut la suit encore 5 s et 20 s après.
+
+## Sécurité
+
+L'API locale du Sonic n'a pas de mot de passe : tout appareil de votre réseau
+peut commander la vanne. Gardez le Sonic sur un réseau de confiance.
+L'intégration ne garde rien de secret ; `/data/watergate-state.json` ne
+contient que les coupures gardées (numéro de série, adresse, nom, date) et la
+plus haute valeur publiée du compteur d'eau.
+
+## Pas dans cette version
+
+- Le webhook du Sonic (événements instantanés) : l'intégration lit à son
+  intervalle à la place.
+- Le changement des réglages de coupure automatique (lecture seule).
+- La tension des piles et le signal Wi-Fi.
+
+## À vérifier sur un vrai Sonic
+
+- Quand le rapport de coupure automatique disparaît (204) une fois la vanne
+  rouverte.
+- Si le compteur de l'état de l'appareil peut baisser.
+- Les types de contenu que le micrologiciel renvoie vraiment.

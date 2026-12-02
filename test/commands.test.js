@@ -8,6 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PRIORITY } from '../src/app.js';
 import { FEATURES as F, TIMINGS } from '../src/constants.js';
 import { memoryStore } from '../src/store.js';
 import {
@@ -437,4 +438,141 @@ test('a shutoff is confirmed only by its own Sonic (same serial), never by anoth
   assert.equal(t.app.stops.size, 1, 'still kept');
   assert.equal(t.puts(t.sonic, 'close').length, 2);
   await t.app.shutdown();
+});
+
+test('turning on: refused while /data is unreadable or not read yet (a shutoff kept in it is unknown)', async () => {
+  const kept = {
+    stops: [{ serial: SERIAL, host: ADDRESS, port: 80, name: 'Sonic', at: Date.UTC(2026, 0, 1) }],
+  };
+  // Unreadable (I/O): the shutoff in it is not known, nothing opens.
+  const io = await ready({ config: ALL, store: memoryStore(kept, { unreadable: 'io' }) });
+  io.sonic.valve = 'closed';
+  const refused = await io.press(device(), F.WATER_OPEN);
+  assert.equal(refused.success, false);
+  assert.match(text(refused), /\/data ne peut pas.*Rien envoyé/);
+  assert.equal(io.puts(io.sonic, 'open').length, 0);
+  await io.app.shutdown();
+
+  // Not read yet (a slow load): refused too, then the shutoff read from /data refuses it.
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const inner = memoryStore(kept);
+  const slowLoad = {
+    ...inner,
+    load: async () => (await gate, inner.load()),
+    save: (d) => inner.save(d),
+  };
+  const t = await setup({ config: ALL, store: slowLoad, boot: false });
+  const booting = t.app.boot();
+  await t.clock.advance(1000);
+  t.sonic.valve = 'closed';
+  t.sonic.follow = false;
+  const early = await t.press(device(), F.WATER_OPEN);
+  assert.equal(early.success, false);
+  assert.match(said(t), /\/data cannot be read \(yet\)/);
+  assert.equal(t.puts(t.sonic, 'open').length, 0);
+  release();
+  await booting;
+  await t.clock.advance(100);
+  assert.equal(t.app.stops.size, 1, 'the shutoff of /data now known');
+  const later = await t.press(device(), F.WATER_OPEN);
+  assert.equal(later.success, false);
+  assert.equal(t.puts(t.sonic, 'open').length, 0);
+  await t.app.shutdown();
+});
+
+test('a slow /data never delays the shutoff (the save is not awaited)', async () => {
+  let t;
+  const timers = { setTimeout: (...a) => t.clock.timers.setTimeout(...a) };
+  t = await ready({ store: memoryStore(null, { slow: 5000, timers }) });
+  const clickAt = t.clock.elapsed;
+  const ack = click(t, device(), F.WATER_CLOSE);
+  await step(t, 100);
+  assert.equal(t.puts(t.sonic, 'close').length, 1, 'left within 100 ms');
+  assert.ok(t.puts(t.sonic, 'close')[0].at - clickAt <= 100);
+  await settled(t, [ack]);
+  // The last save at shutdown waits for the slow /data (2 s at most).
+  await settled(t, [t.app.shutdown()]);
+});
+
+test('a turn-on waiting behind another never leaves after a shutoff lifted in between', async () => {
+  const t = await ready({ config: ALL });
+  t.sonic.valve = 'closed';
+  t.sonic.moveMs = 100;
+  // Two turn-ons in a row: the second waits for the first (one at a time per Sonic).
+  const first = click(t, device(), F.WATER_OPEN);
+  const second = click(t, device(), F.WATER_OPEN);
+  await step(t, 200);
+  assert.equal(t.puts(t.sonic, 'open').length, 1, 'the first left');
+  // A shutoff, then lifted (the device deleted) while the second still waits.
+  const close = click(t, device(), F.WATER_CLOSE);
+  await step(t, 200);
+  assert.equal(t.puts(t.sonic, 'close').length, 1);
+  await t.gladys.fake.deviceDeleted(device());
+  assert.equal(t.app.stops.size, 0);
+  const [, b] = await settled(t, [first, second, close]);
+  assert.equal(b.success, false);
+  assert.match(text(b), /annulé par une coupure/);
+  assert.equal(t.puts(t.sonic, 'open').length, 1, 'the second never left');
+  await t.app.shutdown();
+});
+
+for (const [why, answer] of [
+  ['answered 404', 404],
+  ['never answered', 'silent'],
+]) {
+  test(`given up 24 h after its first send, the shutoff ${why}`, async () => {
+    const t = await ready({ sonics: { [ADDRESS]: fakeSonic(SERIAL, { follow: false }) } });
+    t.sonic.routes['PUT /api/sonic/valve'] = answer;
+    await t.press(device(), F.WATER_CLOSE);
+    let elapsed = 0;
+    for (; elapsed < TIMINGS.stopExpiry - TIMINGS.stopHeldEvery; elapsed += TIMINGS.stopHeldEvery) {
+      await t.clock.advance(TIMINGS.stopHeldEvery);
+    }
+    assert.equal(t.app.stops.size, 1, 'kept before 24 h');
+    for (let i = 0; i < 4; i += 1) await t.clock.advance(TIMINGS.stopHeldEvery);
+    assert.equal(t.app.stops.size, 0, 'given up after 24 h');
+    await t.app.shutdown();
+  });
+}
+
+test('the queue of a Sonic: a shutoff first, then a command, then a read', async () => {
+  const t = await ready();
+  const target = t.app.targetFor({ host: '192.168.1.99', port: 80, label: '192.168.1.99' });
+  const held = await t.app.acquire(target, PRIORITY.READ);
+  const order = [];
+  const take = (name, priority) =>
+    t.app.acquire(target, priority).then((s) => {
+      order.push(name);
+      s.release();
+    });
+  const all = [
+    take('read', PRIORITY.READ),
+    take('command', PRIORITY.COMMAND),
+    take('stop', PRIORITY.STOP),
+  ];
+  held.release();
+  await Promise.all(all);
+  assert.deepEqual(order, ['stop', 'command', 'read']);
+  await t.app.shutdown();
+});
+
+test('restart: a shutoff kept without an address is kept, and leaves once the Sonic is read', async () => {
+  const store = memoryStore({
+    stops: [{ serial: SERIAL, name: 'Sonic', at: Date.UTC(2026, 0, 1) }],
+  });
+  const t = await setup({
+    store,
+    config: { addresses: '' },
+    devices: [{ ...device(), params: [] }],
+    sonics: { [ADDRESS]: fakeSonic(SERIAL, { follow: false }) },
+  });
+  await t.clock.advance(1000);
+  assert.equal(t.app.stops.size, 1, 'kept by serial alone');
+  assert.equal(t.puts(t.sonic, 'close').length, 0);
+  await t.app.configUpdated(BASE);
+  await t.clock.advance(1000);
+  assert.equal(t.puts(t.sonic, 'close').length, 1, 'sent once heard');
+  await t.app.shutdown();
+  assert.equal(store.data.stops[0].serial, SERIAL);
 });

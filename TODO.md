@@ -80,7 +80,8 @@ up to date at the end of every milestone.
 - **Shutoff** (protective, gladys-drop rule, Louis 2026-11-25): no option,
   no read before it, no pause, no configuration needed (address from where
   the serial was last read, else /data, else the `address` param of the
-  Gladys device; none: kept and sent when the Sonic is first read). Request
+  Gladys device; none: kept, in /data too by its serial alone, and sent when
+  the Sonic is first read). Request
   priority over everything: cuts a read in flight on its Sonic (socket
   closed, 300 ms at most, before its own connection), waits for a valve
   change already on the wire (2.5 s at most); Gladys answered by 3.5 s
@@ -100,7 +101,8 @@ up to date at the end of every milestone.
   before the request (synchronous with it); refused while a shutoff of the
   serial is kept (no "a turn-on lets the shutoff go": nothing to clean in
   /data before an opening, no save to guard); refused when the Sonic was
-  never read, its reads paused, the fresh read (made after the click,
+  never read, its reads paused, /data not read yet or unreadable (a shutoff
+  kept there would be unknown; review r1), the fresh read (made after the click,
   within 2 s of it) fails, shows another serial, or a valve neither closed
   nor open; open/opening answered "already open"; a shutoff clicked since
   cancels it (its read is cut, `stopSeq` checked before the request). The
@@ -109,7 +111,7 @@ up to date at the end of every milestone.
   in the status. One turn-on at a time per Sonic.
 - **Not used**: webhook, buzzer, network change, reboot, auto shut-off
   changes (read only in v1, as the proposal says).
-- **Mutants**: 35 in `scripts/mutants.json` (see "Checks").
+- **Mutants**: 41 in `scripts/mutants.json` (see "Checks").
 
 ## Checks (milestone 1)
 
@@ -118,10 +120,16 @@ up to date at the end of every milestone.
   `npm audit fix` in the lock).
 - Suite 20/20 in `node:22-alpine` (3 GB): 99 pass, 1 skipped (the units test
   needs the Gladys clone).
-- Mutants: 35, all killed but #34 (a read starting in the microtask gap
+- Mutants: 41, all killed but #34 (a read starting in the microtask gap
   between its turn and its request while a shutoff queues: not reachable
   from a test; kept as defence, the shutoff's `abortRead` covers the read
-  once started).
+  once started). #34 also doubles the priority sort of `acquire`: with the
+  sort removed, it is what still cuts a read passed before a shutoff; the
+  sort itself is tested directly (mutant #39).
+- Review r1 fixed: turn-on refused while /data is not read (#35), a slow
+  /data never delays the shutoff (#36), `stopSeq` (#37), 24 h after a 4xx
+  or no answer (#38), queue order (#39), a shutoff without address kept
+  across a restart (#40); unused `stopWindow` removed.
 - Not run: `gi install` (the sandbox Gladys API was down on 2026-12-02); no
   real Sonic.
 

@@ -239,7 +239,15 @@ test('/data: strict, future date taken as now, bad entries dropped, no prototype
     ),
     now,
   );
-  assert.equal(memory.stops.length, 1);
+  // A bad address is never used, but the shutoff is kept by its serial (sent once heard).
+  assert.deepEqual(
+    memory.stops.map((s) => [s.serial, s.host, s.port]),
+    [
+      ['abc', '192.168.1.30', 80],
+      ['def', undefined, undefined],
+      ['ghi', undefined, undefined],
+    ],
+  );
   assert.equal(memory.stops[0].at, now);
   assert.equal(memory.stops[0].name, 'A ');
   assert.deepEqual(memory.meters, { abc: 12 });

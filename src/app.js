@@ -53,7 +53,7 @@ import {
 import { MAX_STOPS, fileStore, normalizeMemory, serializeMemory } from './store.js';
 
 /** Request priorities on one Sonic (higher first). */
-const PRIORITY = { STOP: 3, COMMAND: 2, READ: 1 };
+export const PRIORITY = { STOP: 3, COMMAND: 2, READ: 1 };
 
 const join = (a, b) => ({ en: `${a.en}${b.en}`, fr: `${a.fr}${b.fr}` });
 
@@ -708,7 +708,8 @@ export class WatergateApp {
     if (stop.host) {
       return { host: stop.host, port: stop.port, label: this.labelOf(stop.host, stop.port) };
     }
-    const param = (device?.params ?? []).find((p) => p?.name === 'address')?.value;
+    const params = (device ?? this.createdDevice(stop.serial))?.params;
+    const param = (Array.isArray(params) ? params : []).find((p) => p?.name === 'address')?.value;
     const parsed = typeof param === 'string' ? parseAddress(param) : { error: 'none' };
     return parsed.error ? undefined : parsed;
   }
@@ -966,6 +967,8 @@ export class WatergateApp {
   async runOpen(job) {
     const tooLate = () => this.monotonic() - job.clickAt > TIMINGS.commandSendBy;
     if (tooLate()) return { ok: false, text: C.late(job.name) };
+    // /data not read (yet, or unreadable): a shutoff kept in it is not known, so nothing opens.
+    if (this.memoryState !== 'ok') return { ok: false, text: C.memoryUnread(job.name) };
     if (this.stops.has(job.serial)) return { ok: false, text: C.closing(job.name) };
     const target = this.bySerial.get(job.serial);
     if (!target) return { ok: false, text: C.notHeard(job.name) };

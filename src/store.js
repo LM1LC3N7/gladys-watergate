@@ -4,10 +4,10 @@
 // (0600):
 //   - `stops`: the shutoffs clicked and not yet seen applied, `{ serial,
 //     host, port, name, at }` (`at`: wall time of the click, a future one
-//     taken as now; `host`/`port`: where the Sonic was last heard): sent
-//     again after a restart from this file alone, before the configuration
-//     is read, until a read shows the valve closed or a turn-on leaves after
-//     them;
+//     taken as now; `host`/`port`: where the Sonic was last heard, absent
+//     when never known: then sent once the Sonic is read): sent again after
+//     a restart from this file alone, before the configuration is read,
+//     until a read shows the valve closed (or given up);
 //   - `meters`: per serial, the highest water meter published (litres): a
 //     lifetime counter never goes down in Gladys, even after a restart.
 // Nothing secret: the local API has no credentials. Read back strictly (only
@@ -113,10 +113,11 @@ function normalizeStops(raw, now) {
       typeof s.host === 'string' && port
         ? parseAddress(`${s.host.includes(':') ? `[${s.host}]` : s.host}:${port}`)
         : { error: 'invalid' };
-    if (address.error) continue;
+    // No valid address (never heard, no device param): kept by serial alone, sent when heard.
+    const where = address.error ? {} : { host: address.host, port: address.port };
     const at = Number.isFinite(s.at) && s.at > 0 ? Math.min(s.at, now) : now;
     const name = typeof s.name === 'string' ? s.name.replace(CONTROL, ' ').slice(0, 60) : '';
-    stops.push({ serial: s.serial, host: address.host, port: address.port, name, at });
+    stops.push({ serial: s.serial, ...where, name, at });
   }
   return stops;
 }

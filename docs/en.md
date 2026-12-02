@@ -101,6 +101,8 @@ Off by default: enable **Allow turning the water on** first. The **Turn the
 water on** button then opens the valve only when:
 
 - the option is on, at the click and again right before the request;
+- `/data` has been read (a shutoff kept there is then known): while it cannot
+  be read, nothing opens;
 - no shutoff of this Sonic is kept (not seen closed yet);
 - the Sonic has been read since the start and its reads are not paused after
   errors;

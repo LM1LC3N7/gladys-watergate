@@ -107,6 +107,8 @@ Désactivé par défaut : activez d'abord **Autoriser l'ouverture de l'eau**. Le
 bouton **Ouvrir l'eau** n'ouvre alors la vanne que si :
 
 - l'option est activée, au clic et de nouveau juste avant la requête ;
+- `/data` a été lu (une coupure gardée dedans est alors connue) : tant qu'il ne
+  peut pas l'être, rien ne s'ouvre ;
 - aucune coupure de ce Sonic n'est gardée (vanne pas encore vue fermée) ;
 - le Sonic a été lu depuis le démarrage et ses lectures ne sont pas en pause
   après des erreurs ;

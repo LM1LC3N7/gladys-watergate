@@ -25,6 +25,7 @@ the notes of the version's GitHub Release.
   10 min, after a restart before the configuration is read; given up 24 h
   after its first send or when the device is deleted.
 - Turning the water on behind an option off by default, checked at the click
-  and right before the request, decided on a read made after the click.
+  and right before the request, decided on a read made after the click;
+  refused while /data (where shutoffs are kept) is not read.
 - Reads bounded in size and time, one request at a time per Sonic, 5xx
   pauses (60 s to 1 h), documentation in English and French.

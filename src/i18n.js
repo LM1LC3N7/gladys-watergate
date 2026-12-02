@@ -166,6 +166,11 @@ export const C = {
       `${name}: cancelled by a shutoff. Nothing sent.`,
       `${name} : annulé par une coupure. Rien envoyé.`,
     ),
+  memoryUnread: (name) =>
+    both(
+      `${name}: /data cannot be read (yet): a shutoff kept in it would not be known. Nothing sent.`,
+      `${name} : /data ne peut pas (encore) être lu : une coupure gardée dedans ne serait pas connue. Rien envoyé.`,
+    ),
   notHeard: (name) =>
     both(
       `${name}: this Sonic has not been read yet. Nothing sent.`,

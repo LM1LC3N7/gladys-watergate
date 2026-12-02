@@ -208,5 +208,41 @@
     "file": "src/app.js",
     "from": "        if (abortable && priority < PRIORITY.STOP && target.queue[0]?.priority === PRIORITY.STOP) {",
     "to": "        if (false) {"
+  },
+  {
+    "name": "runOpen: turn-on allowed while /data is not read",
+    "file": "src/app.js",
+    "from": "    if (this.memoryState !== 'ok') return { ok: false, text: C.memoryUnread(job.name) };",
+    "to": ""
+  },
+  {
+    "name": "clickClose: the shutoff waits for the save of /data (R1)",
+    "file": "src/app.js",
+    "from": "    // Never awaited: a slow or failing /data never holds the shutoff back.\n    this.saveMemory().catch(() => {});",
+    "to": "    await this.saveMemory().catch(() => {});"
+  },
+  {
+    "name": "runOpen: stopSeq not checked before the request (R5)",
+    "file": "src/app.js",
+    "from": "(this.stopSeq.get(job.serial) ?? 0) !== job.seq || this.stops.has(job.serial)",
+    "to": "this.stops.has(job.serial)"
+  },
+  {
+    "name": "fireStop: 24 h counted only from a 2xx (R6)",
+    "file": "src/app.js",
+    "from": "if (written !== 'error' && stop.firstSent === undefined)",
+    "to": "if (written === 'ok' && stop.firstSent === undefined)"
+  },
+  {
+    "name": "acquire: queue not sorted by priority (R8)",
+    "file": "src/app.js",
+    "from": "      target.queue.sort((a, b) => b.priority - a.priority);\n",
+    "to": ""
+  },
+  {
+    "name": "normalizeStops: a shutoff without address dropped at restart",
+    "file": "src/store.js",
+    "from": "    const where = address.error ? {} : { host: address.host, port: address.port };",
+    "to": "    if (address.error) continue;\n    const where = { host: address.host, port: address.port };"
   }
 ]

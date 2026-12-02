@@ -120,12 +120,10 @@ export const TIMINGS = {
   stopCheck: 20 * SECOND,
   /** Sent again at most this many times (a new budget at each click and restart), */
   stopResends: 3,
-  /** then held: sent again this often until seen closed or a turn-on leaves after it. */
+  /** then held: sent again this often until seen closed (or given up). */
   stopHeldEvery: 10 * MINUTE,
   /** A shutoff never seen closed is given up this long after it first left in this process (monotonic). */
   stopExpiry: 24 * HOUR,
-  /** A turn-on is refused this long after a shutoff of the same Sonic left. */
-  stopWindow: 20 * SECOND,
   /** A Sonic answering 5xx: its reads paused this long, doubled up to the max. */
   pauseMin: MINUTE,
   pauseMax: HOUR,

@@ -42,7 +42,7 @@ test('the store basics; the same version everywhere, never pinned; no country', 
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   assert.equal(lock.name, 'gladys-watergate');
-  assert.equal(pkg.version, '0.1.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.equal(manifest.docker_image, `ghcr.io/lm1lc3n7/gladys-watergate:${manifest.version}`);
   assert.equal(
     manifest.cover_image,

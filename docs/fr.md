@@ -14,7 +14,8 @@ l'eau et, si vous l'autorisez, la rouvre.
 Jamais testé avec un vrai appareil : écrit d'après la description OpenAPI
 officielle de l'API locale du Sonic (« Sonic local API » 2026.1.0,
 docs.watergate.ai) et testé contre de faux Sonic construits d'après elle.
-Sans lien avec Watergate.
+
+Watergate et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec Watergate ni approuvée par Watergate.
 
 ## Mise en route
 

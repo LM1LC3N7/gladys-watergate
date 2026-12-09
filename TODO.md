@@ -112,6 +112,7 @@ up to date at the end of every milestone.
 - **Not used**: webhook, buzzer, network change, reboot, auto shut-off
   changes (read only in v1, as the proposal says).
 - **Mutants**: 41 in `scripts/mutants.json` (see "Checks").
+- Official logo (rule of Louis 2026-12-05): none. https://watergate.ai answers 403 (Cloudflare block page), so its terms and brand rules are unreadable and not bypassed; https://docs.watergate.ai (readable, header logo, "Copyright © 2026 Watergate") has no legal page, no brand rules and no legal entity. Without readable rules: no logo (to revisit if Louis accepts the logo of the docs site), notice says "their respective owner".
 
 ## Checks (milestone 1)
 

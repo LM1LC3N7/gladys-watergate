@@ -13,7 +13,9 @@ and, if you allow it, turns it on again.
 
 Never tested with a real device: written from the official OpenAPI description
 of the Sonic local API ("Sonic local API" 2026.1.0, docs.watergate.ai) and
-tested against fake Sonics built from it. Not affiliated with Watergate.
+tested against fake Sonics built from it.
+
+Watergate and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with Watergate, nor endorsed or sponsored by it.
 
 ## Setting up
 

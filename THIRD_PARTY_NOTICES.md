@@ -14,8 +14,7 @@ read on 2026-12-02): the routes (`/api/sonic/`, `/api/sonic/valve`,
 exposes; no text, code nor example of the description is copied, and no
 Watergate software (its Python library included) was read or is shipped. The
 description states no licence. Using the local API requires the "Local API"
-licence sold by Watergate. Watergate is a trademark of its owner; this
-integration is not affiliated with Watergate.
+licence sold by Watergate. Watergate and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with Watergate, nor endorsed or sponsored by it.
 
 ## gladys-testkit
 

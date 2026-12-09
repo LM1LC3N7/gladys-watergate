@@ -5,7 +5,9 @@
 
 > **Paid licence.** The local API of the Sonic is a licence sold by Watergate
 > ("Local API"); without it the Sonic does not answer. This integration is
-> free and unofficial, not affiliated with Watergate.
+> free.
+>
+> Watergate and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with Watergate, nor endorsed or sponsored by it.
 
 - Valve state, flow (m³/h), pressure (mbar), water temperature, water meter
   (litres, never published lower), volume of the current use, power supply,

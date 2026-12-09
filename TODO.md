@@ -32,6 +32,8 @@ up to date at the end of every milestone.
 
 ## Decisions
 
+- Cover: official logo taken from the header of https://docs.watergate.ai/ (https://docs.watergate.ai/img/logo.png, read 2026-12-09; main site blocked, not bypassed; no readable brand rule forbidding it). Footer says only "Watergate" (no legal owner): mention keeps "their respective owner".
+
 - **Reference**: the official OpenAPI description "Sonic local API" 2026.1.0
   (`docs.watergate.ai/openapi/local.openapi.yaml`, HTTP 200 on 2026-12-02),
   its Postman collection (base URL `http://<ip>`, port 80, no

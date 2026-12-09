@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-09
+
 ### Changed
 
 - Cover: the official logo of Watergate (with its trademark notice)
@@ -42,6 +44,7 @@ the notes of the version's GitHub Release.
 - Reads bounded in size and time, one request at a time per Sonic, 5xx
   pauses (60 s to 1 h), documentation in English and French.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-watergate/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-watergate/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/LM1LC3N7/gladys-watergate/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/LM1LC3N7/gladys-watergate/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-watergate/releases/tag/v0.1.1
